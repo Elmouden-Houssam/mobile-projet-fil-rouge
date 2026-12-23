@@ -39,7 +39,7 @@
 - Il définit la date de début et de fin de l'enchère.
 - Il consulte les offres proposées par les acheteurs.
 
-### Ce qu'il r
+### Ce qu'il ressent
 - Espoir de vendre son produit à un bon prix.
 - Curiosité concernant les offres des acheteurs.
 - Satisfaction lorsque l'enchère se termine avec un bon résultat.
