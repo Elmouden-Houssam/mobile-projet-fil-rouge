@@ -274,8 +274,8 @@ Catégories, images des produits et autres informations nécessaires à la gesti
 ## Maquette · aperçu de l'interface
 
 <div class="screens">
-  <img src="images/bidzone-maquette.png" alt="Maquette BIDZONE">
-  <img src="images/bidzone-auction.png" alt="Interface d'une enchère BIDZONE">
+  <img src="images/maquette.png" alt="Maquette BIDZONE">
+  <img src="images/maquette2.png" alt="Interface d'une enchère BIDZONE">
   <p>Emplacements réservés aux captures de la maquette : accueil, liste des produits et détail d'une enchère.</p>
 </div>
 
