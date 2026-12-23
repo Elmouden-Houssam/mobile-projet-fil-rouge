@@ -1,1 +1,1228 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enchères en cours — Marketplace d'Enchères</title>
 
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Preline UI CSS (Optional helper styles) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/preline@2.4.1/dist/preline.min.css" />
+
+  <style>
+    /* Ensure smooth tabular numerals for live countdowns & prices */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Subtle scrollbar for mobile filter overflow */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Preline modal backdrop animation fallback */
+    .hs-overlay.open .hs-overlay-open\:opacity-100 {
+      opacity: 1;
+    }
+    .hs-overlay.open .hs-overlay-open\:mt-7 {
+      margin-top: 1.75rem;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- MAIN MIDDLE SECTION (NO NAVBAR, NO FOOTER)                            -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+
+    <!-- 1. SECTION HEADER -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Enchères en cours
+          </h1>
+          <!-- Live Counter Pill -->
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            128 enchères actives
+          </span>
+        </div>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+          Découvrez des articles vérifiés et placez vos offres en temps réel en toute sécurité.
+        </p>
+      </div>
+
+      <!-- Compact Dark Mode Toggle Button -->
+      <div class="flex items-center gap-3 self-start md:self-auto">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Basculer le thème clair ou sombre"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 text-slate-600 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+          <span id="theme-label">Sombre</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. PRELINE TABS -->
+    <div class="border-b border-slate-200 dark:border-slate-800">
+      <nav class="flex gap-x-2 sm:gap-x-6 overflow-x-auto no-scrollbar" aria-label="Statut des enchères" role="tablist">
+        <button
+          type="button"
+          class="hs-tab-active:font-semibold hs-tab-active:border-indigo-600 hs-tab-active:text-indigo-600 dark:hs-tab-active:text-indigo-400 dark:hs-tab-active:border-indigo-400 py-3 px-2 inline-flex items-center gap-x-2 border-b-2 border-transparent text-sm whitespace-nowrap text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 focus:outline-none active transition-colors"
+          id="tab-btn-live"
+          data-hs-tab="#tab-panel-live"
+          aria-controls="tab-panel-live"
+          role="tab"
+          aria-selected="true"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          En direct
+          <span class="ms-1 py-0.5 px-2 rounded-full text-xs font-medium bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">8</span>
+        </button>
+
+        <button
+          type="button"
+          class="hs-tab-active:font-semibold hs-tab-active:border-indigo-600 hs-tab-active:text-indigo-600 dark:hs-tab-active:text-indigo-400 dark:hs-tab-active:border-indigo-400 py-3 px-2 inline-flex items-center gap-x-2 border-b-2 border-transparent text-sm whitespace-nowrap text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 focus:outline-none transition-colors"
+          id="tab-btn-upcoming"
+          data-hs-tab="#tab-panel-upcoming"
+          aria-controls="tab-panel-upcoming"
+          role="tab"
+          aria-selected="false"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          À venir
+          <span class="ms-1 py-0.5 px-2 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">4</span>
+        </button>
+
+        <button
+          type="button"
+          class="hs-tab-active:font-semibold hs-tab-active:border-indigo-600 hs-tab-active:text-indigo-600 dark:hs-tab-active:text-indigo-400 dark:hs-tab-active:border-indigo-400 py-3 px-2 inline-flex items-center gap-x-2 border-b-2 border-transparent text-sm whitespace-nowrap text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 focus:outline-none transition-colors"
+          id="tab-btn-ended"
+          data-hs-tab="#tab-panel-ended"
+          aria-controls="tab-panel-ended"
+          role="tab"
+          aria-selected="false"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Terminées
+          <span class="ms-1 py-0.5 px-2 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">4</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- 3. FILTER BAR -->
+    <section aria-label="Filtres de recherche" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Search Input -->
+        <div class="md:col-span-5 relative">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+            <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </div>
+          <input
+            id="filter-search"
+            type="text"
+            placeholder="Rechercher un article, une marque..."
+            class="block w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition"
+          />
+        </div>
+
+        <!-- Category Preline Dropdown -->
+        <div class="md:col-span-2 hs-dropdown relative inline-flex w-full">
+          <button
+            id="hs-dropdown-category"
+            type="button"
+            class="hs-dropdown-toggle w-full py-2.5 px-3.5 inline-flex items-center justify-between gap-x-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Catégorie"
+          >
+            <span id="category-label" class="truncate">Catégorie</span>
+            <svg class="hs-dropdown-open:rotate-180 w-4 h-4 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div
+            class="hs-dropdown-menu transition-[opacity,margin] duration hs-dropdown-open:opacity-100 opacity-0 hidden min-w-48 z-30 bg-white dark:bg-slate-900 shadow-lg rounded-xl p-1.5 border border-slate-200 dark:border-slate-800 mt-2"
+            role="menu"
+            aria-labelledby="hs-dropdown-category"
+          >
+            <button type="button" data-category="all" class="filter-category-opt w-full text-left flex items-center gap-x-2 py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Toutes les catégories</button>
+            <button type="button" data-category="Électronique" class="filter-category-opt w-full text-left flex items-center gap-x-2 py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Électronique</button>
+            <button type="button" data-category="Véhicules" class="filter-category-opt w-full text-left flex items-center gap-x-2 py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Véhicules</button>
+            <button type="button" data-category="Immobilier" class="filter-category-opt w-full text-left flex items-center gap-x-2 py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Immobilier</button>
+            <button type="button" data-category="Art" class="filter-category-opt w-full text-left flex items-center gap-x-2 py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Art</button>
+            <button type="button" data-category="Montres" class="filter-category-opt w-full text-left flex items-center gap-x-2 py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Montres</button>
+            <button type="button" data-category="Collection" class="filter-category-opt w-full text-left flex items-center gap-x-2 py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Collection</button>
+          </div>
+        </div>
+
+        <!-- Price Range Selector -->
+        <div class="md:col-span-3">
+          <select
+            id="filter-price"
+            aria-label="Fourchette de prix"
+            class="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-sm font-medium text-slate-700 dark:text-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition cursor-pointer"
+          >
+            <option value="all">Tous les prix (MAD)</option>
+            <option value="0-5000">&lt; 5 000 MAD</option>
+            <option value="5000-25000">5 000 – 25 000 MAD</option>
+            <option value="25000-100000">25 000 – 100 000 MAD</option>
+            <option value="100000-99999999">&gt; 100 000 MAD</option>
+          </select>
+        </div>
+
+        <!-- Sort Preline Dropdown -->
+        <div class="md:col-span-2 hs-dropdown relative inline-flex w-full">
+          <button
+            id="hs-dropdown-sort"
+            type="button"
+            class="hs-dropdown-toggle w-full py-2.5 px-3.5 inline-flex items-center justify-between gap-x-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Trier par"
+          >
+            <span id="sort-label" class="truncate">Trier : Fin proche</span>
+            <svg class="hs-dropdown-open:rotate-180 w-4 h-4 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div
+            class="hs-dropdown-menu transition-[opacity,margin] duration hs-dropdown-open:opacity-100 opacity-0 hidden min-w-52 z-30 bg-white dark:bg-slate-900 shadow-lg rounded-xl p-1.5 border border-slate-200 dark:border-slate-800 mt-2"
+            role="menu"
+            aria-labelledby="hs-dropdown-sort"
+          >
+            <button type="button" data-sort="ending" class="filter-sort-opt w-full text-left py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Se termine bientôt</button>
+            <button type="button" data-sort="price-asc" class="filter-sort-opt w-full text-left py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Prix croissant</button>
+            <button type="button" data-sort="price-desc" class="filter-sort-opt w-full text-left py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Prix décroissant</button>
+            <button type="button" data-sort="bids" class="filter-sort-opt w-full text-left py-2 px-3 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Plus d'offres</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Filter Chips Row -->
+      <div id="active-filters-bar" class="hidden flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">Filtres actifs :</span>
+        <div id="active-chips" class="flex flex-wrap items-center gap-2"></div>
+        <button
+          id="reset-filters-btn"
+          type="button"
+          class="ms-auto text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 underline underline-offset-2 cursor-pointer"
+        >
+          Réinitialiser
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB PANELS                                                          -->
+    <!-- =================================================================== -->
+    <div class="space-y-10">
+
+      <!-- TAB PANEL 1: EN DIRECT -->
+      <div id="tab-panel-live" role="tabpanel" aria-labelledby="tab-btn-live" class="space-y-10">
+
+        <!-- 4. FEATURED AUCTION ("À la une") -->
+        <article
+          id="featured-card"
+          class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+          data-id="featured-rolex"
+          data-title="Rolex Submariner Date 41mm (2023) — Full Set"
+          data-price="124500"
+          data-bids="34"
+          data-category="Montres"
+          data-image="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=1200&q=85"
+        >
+          <!-- Image Side -->
+          <div class="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[380px] overflow-hidden bg-slate-100 dark:bg-slate-800">
+            <img
+              src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=1200&q=85"
+              alt="Rolex Submariner Date 41mm"
+              onerror="this.src='https://placehold.co/900x600/e2e8f0/475569?text=Rolex+Submariner'"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <!-- Badges -->
+            <div class="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+                Enchère à la une
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/95 text-white backdrop-blur-sm shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                En direct
+              </span>
+            </div>
+
+            <!-- Favorite Button -->
+            <button
+              type="button"
+              aria-label="Ajouter aux favoris"
+              class="fav-btn absolute top-4 right-4 p-2.5 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 backdrop-blur-sm shadow-sm transition cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Content Side -->
+          <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs font-medium text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                <span>Montres de luxe</span>
+                <span class="text-slate-500 dark:text-slate-400 normal-case tracking-normal">Certifié • Casablanca</span>
+              </div>
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+                Rolex Submariner Date 41mm (2023) — Full Set
+              </h2>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Livrée avec boîte d'origine, papiers certifiés et carte de garantie internationale. État neuf, authentifiée par notre horloger expert.
+              </p>
+            </div>
+
+            <!-- Current Bid & Count -->
+            <div class="flex items-end justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+              <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">Enchère actuelle</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums card-price">124 500 MAD</p>
+              </div>
+              <div class="text-right">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">Participation</p>
+                <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 card-bids">34 offres</p>
+              </div>
+            </div>
+
+            <!-- Big Countdown Timer -->
+            <div class="space-y-2">
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Temps restant avant clôture</p>
+              <div id="featured-countdown" class="grid grid-cols-4 gap-2 sm:gap-3 text-center" data-seconds="186420">
+                <div class="bg-slate-100 dark:bg-slate-800 rounded-xl py-2.5 px-1">
+                  <div class="cd-days text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tabular-nums">02</div>
+                  <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase">Jours</div>
+                </div>
+                <div class="bg-slate-100 dark:bg-slate-800 rounded-xl py-2.5 px-1">
+                  <div class="cd-hours text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tabular-nums">03</div>
+                  <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase">Heures</div>
+                </div>
+                <div class="bg-slate-100 dark:bg-slate-800 rounded-xl py-2.5 px-1">
+                  <div class="cd-mins text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tabular-nums">47</div>
+                  <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase">Min</div>
+                </div>
+                <div class="bg-slate-100 dark:bg-slate-800 rounded-xl py-2.5 px-1">
+                  <div class="cd-secs text-xl sm:text-2xl font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">00</div>
+                  <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase">Sec</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CTA Button -->
+            <button
+              type="button"
+              data-hs-overlay="#hs-quick-bid-modal"
+              data-target-card="featured-card"
+              class="open-bid-modal w-full py-3.5 px-5 inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 shadow-sm transition cursor-pointer"
+            >
+              Enchérir maintenant
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- 5. AUCTIONS GRID (4 desktop / 2 tablet / 1 mobile) -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Toutes les enchères en direct</h3>
+            <span id="results-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">8 articles affichés</span>
+          </div>
+
+          <div id="live-auctions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Populated dynamically by JS for clean filtering & sorting -->
+          </div>
+
+          <!-- Empty State (shown if filters match 0 items) -->
+          <div id="empty-state" class="hidden text-center py-14 px-4 bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">
+            <p class="text-base font-semibold text-slate-900 dark:text-white">Aucune enchère ne correspond à vos critères.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Essayez de modifier votre recherche ou de réinitialiser les filtres.</p>
+            <button type="button" onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+              Réinitialiser les filtres
+            </button>
+          </div>
+        </div>
+
+        <!-- 7. PAGINATION + "VOIR PLUS D'ENCHÈRES" -->
+        <div class="flex flex-col items-center gap-5 pt-2">
+          <button
+            type="button"
+            class="px-6 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition cursor-pointer"
+          >
+            Voir plus d'enchères
+          </button>
+
+          <nav class="flex items-center gap-x-1" aria-label="Pagination">
+            <button type="button" class="min-h-[38px] min-w-[38px] py-2 px-3 inline-flex justify-center items-center gap-x-1.5 text-sm rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50" aria-label="Précédent">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              <span class="hidden sm:inline">Précédent</span>
+            </button>
+            <div class="flex items-center gap-x-1">
+              <button type="button" class="min-h-[38px] min-w-[38px] flex justify-center items-center bg-indigo-600 text-white font-semibold py-2 px-3 text-sm rounded-xl" aria-current="page">1</button>
+              <button type="button" class="min-h-[38px] min-w-[38px] flex justify-center items-center text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 py-2 px-3 text-sm rounded-xl">2</button>
+              <button type="button" class="min-h-[38px] min-w-[38px] flex justify-center items-center text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 py-2 px-3 text-sm rounded-xl">3</button>
+              <span class="px-2 text-slate-400">...</span>
+              <button type="button" class="min-h-[38px] min-w-[38px] flex justify-center items-center text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 py-2 px-3 text-sm rounded-xl">8</button>
+            </div>
+            <button type="button" class="min-h-[38px] min-w-[38px] py-2 px-3 inline-flex justify-center items-center gap-x-1.5 text-sm rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Suivant">
+              <span class="hidden sm:inline">Suivant</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- TAB PANEL 2: À VENIR -->
+      <div id="tab-panel-upcoming" class="hidden" role="tabpanel" aria-labelledby="tab-btn-upcoming">
+        <div id="upcoming-auctions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- TAB PANEL 3: TERMINÉES -->
+      <div id="tab-panel-ended" class="hidden" role="tabpanel" aria-labelledby="tab-btn-ended">
+        <div id="ended-auctions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. "COMMENT ÇA MARCHE" PRELINE ACCORDION -->
+    <section class="pt-6 border-t border-slate-200 dark:border-slate-800">
+      <div class="max-w-3xl mx-auto space-y-5">
+        <div class="text-center space-y-1.5">
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Comment ça marche ?</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Participez à nos enchères certifiées en 3 étapes simples.</p>
+        </div>
+
+        <div class="hs-accordion-group space-y-3">
+          <!-- Step 1 -->
+          <div class="hs-accordion active bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden" id="acc-step-1">
+            <button
+              class="hs-accordion-toggle hs-accordion-active:text-indigo-600 dark:hs-accordion-active:text-indigo-400 py-4 px-5 inline-flex items-center justify-between gap-x-3 w-full font-semibold text-left text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition"
+              aria-expanded="true"
+              aria-controls="acc-collapse-1"
+            >
+              <span class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold inline-flex items-center justify-center">1</span>
+                S'inscrire gratuitement
+              </span>
+              <svg class="hs-accordion-active:rotate-180 w-4 h-4 text-slate-500 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="acc-collapse-1" class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300" role="region" aria-labelledby="acc-step-1">
+              <div class="px-5 pb-4 text-sm text-slate-600 dark:text-slate-400 leading-relaxed pl-15">
+                Créez votre compte en moins de 2 minutes avec votre adresse e-mail ou numéro de téléphone marocain. Aucun frais d'inscription ni d'engagement requis pour parcourir les lots.
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="hs-accordion bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden" id="acc-step-2">
+            <button
+              class="hs-accordion-toggle hs-accordion-active:text-indigo-600 dark:hs-accordion-active:text-indigo-400 py-4 px-5 inline-flex items-center justify-between gap-x-3 w-full font-semibold text-left text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition"
+              aria-expanded="false"
+              aria-controls="acc-collapse-2"
+            >
+              <span class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold inline-flex items-center justify-center">2</span>
+                Placer vos enchères
+              </span>
+              <svg class="hs-accordion-active:rotate-180 w-4 h-4 text-slate-500 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="acc-collapse-2" class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300" role="region" aria-labelledby="acc-step-2">
+              <div class="px-5 pb-4 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Choisissez un article vérifié et placez votre offre en dirhams (MAD) grâce aux boutons d'incrément rapide. Vous recevez une alerte instantanée si un autre acheteur surenchérit.
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="hs-accordion bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden" id="acc-step-3">
+            <button
+              class="hs-accordion-toggle hs-accordion-active:text-indigo-600 dark:hs-accordion-active:text-indigo-400 py-4 px-5 inline-flex items-center justify-between gap-x-3 w-full font-semibold text-left text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition"
+              aria-expanded="false"
+              aria-controls="acc-collapse-3"
+            >
+              <span class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold inline-flex items-center justify-center">3</span>
+                Gagner et recevoir votre article
+              </span>
+              <svg class="hs-accordion-active:rotate-180 w-4 h-4 text-slate-500 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="acc-collapse-3" class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300" role="region" aria-labelledby="acc-step-3">
+              <div class="px-5 pb-4 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Si votre offre est la plus élevée à la fin du compte à rebours, l'article vous est attribué. Réglez de façon sécurisée (virement, carte ou séquestre) et recevez votre lot partout au Maroc.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 6. QUICK-BID PRELINE MODAL (hs-overlay)                               -->
+  <!-- ===================================================================== -->
+  <div
+    id="hs-quick-bid-modal"
+    class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto pointer-events-none"
+    role="dialog"
+    tabindex="-1"
+    aria-labelledby="hs-quick-bid-modal-label"
+  >
+    <div class="hs-overlay-open:mt-7 hs-overlay-open:opacity-100 hs-overlay-open:duration-300 mt-0 opacity-0 ease-out transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto min-h-[calc(100%-3.5rem)] flex items-center">
+      <div class="w-full flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl rounded-xl pointer-events-auto overflow-hidden">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center py-4 px-5 border-b border-slate-200 dark:border-slate-800">
+          <h3 id="hs-quick-bid-modal-label" class="font-bold text-slate-900 dark:text-white text-lg">
+            Placer une enchère rapide
+          </h3>
+          <button
+            type="button"
+            class="size-8 inline-flex justify-center items-center rounded-full border border-transparent bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+            aria-label="Fermer"
+            data-hs-overlay="#hs-quick-bid-modal"
+          >
+            <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <form id="quick-bid-form" class="p-5 space-y-5">
+          <!-- Selected Item Preview -->
+          <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <img
+              id="modal-item-img"
+              src="https://placehold.co/120x120/e2e8f0/475569?text=Lot"
+              alt="Article"
+              class="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+            />
+            <div class="min-w-0 flex-1">
+              <p id="modal-item-title" class="text-sm font-semibold text-slate-900 dark:text-white truncate">Titre de l'article</p>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs">
+                <span class="text-slate-500 dark:text-slate-400">Actuelle : <strong id="modal-current-bid" class="text-slate-900 dark:text-white tabular-nums">0 MAD</strong></span>
+                <span class="text-indigo-600 dark:text-indigo-400">Min. suivante : <strong id="modal-min-bid" class="tabular-nums">0 MAD</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input & Quick Increment Buttons -->
+          <div class="space-y-2.5">
+            <label for="modal-bid-input" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Montant de votre offre (MAD)
+            </label>
+            <div class="relative">
+              <input
+                id="modal-bid-input"
+                type="number"
+                step="50"
+                class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 py-3 pl-4 pr-16 text-lg font-bold text-slate-900 dark:text-white tabular-nums focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                required
+              />
+              <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                MAD
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-inc="50" class="quick-inc-btn py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition cursor-pointer">
+                +50 MAD
+              </button>
+              <button type="button" data-inc="100" class="quick-inc-btn py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition cursor-pointer">
+                +100 MAD
+              </button>
+              <button type="button" data-inc="500" class="quick-inc-btn py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition cursor-pointer">
+                +500 MAD
+              </button>
+            </div>
+          </div>
+
+          <!-- Terms Checkbox -->
+          <label class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input
+              id="modal-terms-check"
+              type="checkbox"
+              class="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              J'accepte les conditions générales de vente et je m'engage à honorer mon offre.
+            </span>
+          </label>
+
+          <!-- Inline Validation Error -->
+          <div id="modal-error-msg" class="hidden p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs font-medium text-red-700 dark:text-red-300"></div>
+
+          <!-- Success Message -->
+          <div id="modal-success-msg" class="hidden p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-sm font-medium text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+            <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Votre enchère a été enregistrée avec succès !</span>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            id="modal-submit-btn"
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 cursor-pointer"
+          >
+            Confirmer l'enchère
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preline UI JS -->
+  <script src="https://cdn.jsdelivr.net/npm/preline@2.4.1/dist/preline.min.js"></script>
+
+  <!-- ===================================================================== -->
+  <!-- VANILLA JAVASCRIPT: DATA, TIMERS, FILTERS, FAVORITES, MODAL, THEME    -->
+  <!-- ===================================================================== -->
+  <script>
+    // --- 1. DATA: Realistic Moroccan & International Auction Items ---
+    const liveAuctions = [
+      {
+        id: 'item-1',
+        title: 'iPhone 16 Pro Max 512 Go — Titane Désert',
+        category: 'Électronique',
+        price: 14200,
+        bids: 19,
+        secondsLeft: 2540, // < 1 hour (will show in red!)
+        image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80',
+        city: 'Casablanca'
+      },
+      {
+        id: 'item-2',
+        title: 'Mercedes-Benz Classe C 220d AMG (2022)',
+        category: 'Véhicules',
+        price: 385000,
+        bids: 42,
+        secondsLeft: 94200,
+        image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=800&q=80',
+        city: 'Rabat'
+      },
+      {
+        id: 'item-3',
+        title: 'Appartement vue mer — Tanger Malabata (115 m²)',
+        category: 'Immobilier',
+        price: 1850000,
+        bids: 11,
+        secondsLeft: 172800,
+        image: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80',
+        city: 'Tanger'
+      },
+      {
+        id: 'item-4',
+        title: 'Tableau contemporain acrylique — « Lumières d\'Atlas »',
+        category: 'Art',
+        price: 8900,
+        bids: 14,
+        secondsLeft: 1890, // < 1 hour (will show in red!)
+        image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=800&q=80',
+        city: 'Marrakech'
+      },
+      {
+        id: 'item-5',
+        title: 'Omega Speedmaster Moonwatch Professional',
+        category: 'Montres',
+        price: 58000,
+        bids: 27,
+        secondsLeft: 14500,
+        image: 'https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?auto=format&fit=crop&w=800&q=80',
+        city: 'Casablanca'
+      },
+      {
+        id: 'item-6',
+        title: 'MacBook Pro 16" M3 Max 36 Go / 1 To',
+        category: 'Électronique',
+        price: 29500,
+        bids: 22,
+        secondsLeft: 43200,
+        image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
+        city: 'Tanger'
+      },
+      {
+        id: 'item-7',
+        title: 'Coffret de pièces de monnaie rares du Maroc (1956)',
+        category: 'Collection',
+        price: 4200,
+        bids: 16,
+        secondsLeft: 28800,
+        image: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=800&q=80',
+        city: 'Fès'
+      },
+      {
+        id: 'item-8',
+        title: 'Scooter électrique Vespa Elettrica 70 km/h',
+        category: 'Véhicules',
+        price: 46500,
+        bids: 9,
+        secondsLeft: 61200,
+        image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80',
+        city: 'Agadir'
+      }
+    ];
+
+    const upcomingAuctions = [
+      { title: 'Porsche 911 Carrera S (2021)', category: 'Véhicules', startPrice: 980000, startsIn: 'Dans 2 j 05 h', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80' },
+      { title: 'Appareil photo Leica Q3 Compact', category: 'Électronique', startPrice: 42000, startsIn: 'Dans 1 j 12 h', image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80' },
+      { title: 'Tapis berbère vintage Beni Ouarain', category: 'Art', startPrice: 6500, startsIn: 'Dans 3 j 01 h', image: 'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=800&q=80' },
+      { title: 'Cartier Santos Medium Acier', category: 'Montres', startPrice: 54000, startsIn: 'Dans 4 j 08 h', image: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80' }
+    ];
+
+    const endedAuctions = [
+      { title: 'Range Rover Evoque R-Dynamic (2020)', category: 'Véhicules', soldPrice: 312000, bids: 38, image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80' },
+      { title: 'iPad Pro 13" M4 256 Go', category: 'Électronique', soldPrice: 11800, bids: 25, image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=800&q=80' },
+      { title: 'Sculpture en bronze contemporaine', category: 'Art', soldPrice: 19400, bids: 17, image: 'https://images.unsplash.com/photo-1561839561-b13bcfe95249?auto=format&fit=crop&w=800&q=80' },
+      { title: 'Montre Tag Heuer Carrera Chronograph', category: 'Montres', soldPrice: 39000, bids: 31, image: 'https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=800&q=80' }
+    ];
+
+    // --- 2. STATE ---
+    const filters = {
+      search: '',
+      category: 'all',
+      price: 'all',
+      sort: 'ending'
+    };
+    const favorites = new Set();
+    let activeModalItemId = null;
+
+    // Helper: Format MAD price cleanly
+    function formatMAD(amount) {
+      return Number(amount).toLocaleString('fr-FR') + ' MAD';
+    }
+
+    // Helper: Format countdown seconds into readable string
+    function formatCountdown(totalSec) {
+      if (totalSec <= 0) return 'Terminé';
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      if (d > 0) return `${d}j ${pad(h)}h ${pad(m)}m`;
+      return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    // --- 3. RENDER FUNCTIONS ---
+    function renderLiveGrid() {
+      const grid = document.getElementById('live-auctions-grid');
+      const emptyState = document.getElementById('empty-state');
+      const resultsCount = document.getElementById('results-count');
+
+      let filtered = liveAuctions.filter((item) => {
+        const matchSearch = item.title.toLowerCase().includes(filters.search.toLowerCase()) ||
+                            item.category.toLowerCase().includes(filters.search.toLowerCase());
+        const matchCat = filters.category === 'all' || item.category === filters.category;
+        let matchPrice = true;
+        if (filters.price !== 'all') {
+          const [min, max] = filters.price.split('-').map(Number);
+          matchPrice = item.price >= min && item.price <= max;
+        }
+        return matchSearch && matchCat && matchPrice;
+      });
+
+      // Sort
+      filtered.sort((a, b) => {
+        if (filters.sort === 'ending') return a.secondsLeft - b.secondsLeft;
+        if (filters.sort === 'price-asc') return a.price - b.price;
+        if (filters.sort === 'price-desc') return b.price - a.price;
+        if (filters.sort === 'bids') return b.bids - a.bids;
+        return 0;
+      });
+
+      resultsCount.textContent = `${filtered.length} article${filtered.length > 1 ? 's' : ''} affiché${filtered.length > 1 ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((item) => {
+        const isFav = favorites.has(item.id);
+        const isUrgent = item.secondsLeft < 3600;
+        return `
+          <article
+            id="card-${item.id}"
+            class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col"
+          >
+            <!-- Image -->
+            <div class="relative aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800">
+              <img
+                src="${item.image}"
+                alt="${item.title}"
+                onerror="this.src='https://placehold.co/600x450/e2e8f0/475569?text=Article'"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/95 text-white backdrop-blur-sm shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                En direct
+              </span>
+              <button
+                type="button"
+                data-fav-id="${item.id}"
+                aria-label="Ajouter aux favoris"
+                class="fav-btn absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm shadow-sm transition cursor-pointer ${isFav ? 'text-rose-500' : 'text-slate-600 dark:text-slate-300 hover:text-rose-500'}"
+              >
+                <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 flex flex-col flex-1 gap-3">
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-medium text-indigo-600 dark:text-indigo-400 uppercase tracking-wide mb-1">
+                  <span>${item.category}</span>
+                  <span class="text-slate-400 normal-case tracking-normal">${item.city}</span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2 min-h-[2.5rem] leading-snug">
+                  ${item.title}
+                </h4>
+              </div>
+
+              <div class="mt-auto space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex items-end justify-between">
+                  <div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Enchère actuelle</p>
+                    <p class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums card-price">${formatMAD(item.price)}</p>
+                  </div>
+                  <span class="text-xs font-medium text-slate-500 dark:text-slate-400 card-bids">${item.bids} offres</span>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-500 dark:text-slate-400">Fin dans</span>
+                  <span
+                    class="grid-countdown font-bold tabular-nums inline-flex items-center gap-1 ${isUrgent ? 'text-red-600 dark:text-red-400' : 'text-slate-700 dark:text-slate-200'}"
+                    data-item-id="${item.id}"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="cd-text">${formatCountdown(item.secondsLeft)}</span>
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  data-hs-overlay="#hs-quick-bid-modal"
+                  data-item-id="${item.id}"
+                  class="open-bid-modal w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer"
+                >
+                  Enchérir
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Re-attach Preline overlay triggers for dynamically injected buttons
+      if (window.HSStaticMethods) {
+        window.HSStaticMethods.autoInit();
+      }
+      bindDynamicCardEvents();
+    }
+
+    function renderStaticTabs() {
+      const upcomingGrid = document.getElementById('upcoming-auctions-grid');
+      upcomingGrid.innerHTML = upcomingAuctions.map((item) => `
+        <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden flex flex-col">
+          <div class="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/95 text-white">À venir</span>
+          </div>
+          <div class="p-4 flex flex-col flex-1 gap-3">
+            <span class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 uppercase">${item.category}</span>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">${item.title}</h4>
+            <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <div>
+                <p class="text-slate-500 dark:text-slate-400">Mise à prix</p>
+                <p class="font-bold text-slate-900 dark:text-white">${formatMAD(item.startPrice)}</p>
+              </div>
+              <span class="font-semibold text-amber-600 dark:text-amber-400">${item.startsIn}</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      const endedGrid = document.getElementById('ended-auctions-grid');
+      endedGrid.innerHTML = endedAuctions.map((item) => `
+        <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden flex flex-col opacity-90">
+          <div class="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover grayscale-[25%]" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-700/90 text-white">Vendu</span>
+          </div>
+          <div class="p-4 flex flex-col flex-1 gap-3">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase">${item.category}</span>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">${item.title}</h4>
+            <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <div>
+                <p class="text-slate-500 dark:text-slate-400">Prix final</p>
+                <p class="font-bold text-emerald-600 dark:text-emerald-400">${formatMAD(item.soldPrice)}</p>
+              </div>
+              <span class="text-slate-500 dark:text-slate-400">${item.bids} offres</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // --- 4. FILTER CHIPS ---
+    function renderActiveChips() {
+      const bar = document.getElementById('active-filters-bar');
+      const container = document.getElementById('active-chips');
+      const chips = [];
+
+      if (filters.search.trim() !== '') {
+        chips.push({ key: 'search', label: `"${filters.search.trim()}"` });
+      }
+      if (filters.category !== 'all') {
+        chips.push({ key: 'category', label: filters.category });
+      }
+      if (filters.price !== 'all') {
+        const priceSelect = document.getElementById('filter-price');
+        const text = priceSelect.options[priceSelect.selectedIndex].text;
+        chips.push({ key: 'price', label: text });
+      }
+
+      if (chips.length === 0) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      container.innerHTML = chips.map((c) => `
+        <button
+          type="button"
+          data-remove-chip="${c.key}"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition cursor-pointer"
+        >
+          <span>${c.label}</span>
+          <span class="text-indigo-500 font-bold">×</span>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('[data-remove-chip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-remove-chip');
+          if (key === 'search') {
+            filters.search = '';
+            document.getElementById('filter-search').value = '';
+          } else if (key === 'category') {
+            filters.category = 'all';
+            document.getElementById('category-label').textContent = 'Catégorie';
+          } else if (key === 'price') {
+            filters.price = 'all';
+            document.getElementById('filter-price').value = 'all';
+          }
+          renderActiveChips();
+          renderLiveGrid();
+        });
+      });
+    }
+
+    function resetFilters() {
+      filters.search = '';
+      filters.category = 'all';
+      filters.price = 'all';
+      filters.sort = 'ending';
+      document.getElementById('filter-search').value = '';
+      document.getElementById('category-label').textContent = 'Catégorie';
+      document.getElementById('filter-price').value = 'all';
+      document.getElementById('sort-label').textContent = 'Trier : Fin proche';
+      renderActiveChips();
+      renderLiveGrid();
+    }
+
+    // --- 5. EVENTS: FAVORITES & MODAL POPULATION ---
+    function bindDynamicCardEvents() {
+      // Favorite toggles
+      document.querySelectorAll('.fav-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.getAttribute('data-fav-id');
+          const svg = btn.querySelector('svg');
+          if (id) {
+            if (favorites.has(id)) {
+              favorites.delete(id);
+              btn.classList.remove('text-rose-500');
+              btn.classList.add('text-slate-600', 'dark:text-slate-300');
+              svg.setAttribute('fill', 'none');
+            } else {
+              favorites.add(id);
+              btn.classList.add('text-rose-500');
+              btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+              svg.setAttribute('fill', 'currentColor');
+            }
+          } else {
+            // Featured card favorite toggle
+            const isFilled = svg.getAttribute('fill') === 'currentColor';
+            svg.setAttribute('fill', isFilled ? 'none' : 'currentColor');
+            btn.classList.toggle('text-rose-500', !isFilled);
+          }
+        };
+      });
+
+      // Open quick-bid modal triggers
+      document.querySelectorAll('.open-bid-modal').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const itemId = btn.getAttribute('data-item-id');
+          const targetCard = btn.getAttribute('data-target-card');
+
+          // Reset feedback messages
+          document.getElementById('modal-error-msg').classList.add('hidden');
+          document.getElementById('modal-success-msg').classList.add('hidden');
+          document.getElementById('modal-terms-check').checked = false;
+
+          if (targetCard === 'featured-card') {
+            const card = document.getElementById('featured-card');
+            activeModalItemId = 'featured-card';
+            const currentBid = Number(card.dataset.price);
+            const minBid = currentBid + 500;
+            document.getElementById('modal-item-img').src = card.dataset.image;
+            document.getElementById('modal-item-title').textContent = card.dataset.title;
+            document.getElementById('modal-current-bid').textContent = formatMAD(currentBid);
+            document.getElementById('modal-min-bid').textContent = formatMAD(minBid);
+            document.getElementById('modal-bid-input').value = minBid;
+            document.getElementById('modal-bid-input').min = minBid;
+          } else {
+            const item = liveAuctions.find((x) => x.id === itemId);
+            if (!item) return;
+            activeModalItemId = item.id;
+            const minBid = item.price + 100;
+            document.getElementById('modal-item-img').src = item.image;
+            document.getElementById('modal-item-title').textContent = item.title;
+            document.getElementById('modal-current-bid').textContent = formatMAD(item.price);
+            document.getElementById('modal-min-bid').textContent = formatMAD(minBid);
+            document.getElementById('modal-bid-input').value = minBid;
+            document.getElementById('modal-bid-input').min = minBid;
+          }
+        });
+      });
+    }
+
+    // --- 6. LIVE COUNTDOWN TIMERS (1-second interval) ---
+    function tickTimers() {
+      // Featured card countdown
+      const feat = document.getElementById('featured-countdown');
+      if (feat) {
+        let sec = Math.max(0, Number(feat.dataset.seconds) - 1);
+        feat.dataset.seconds = sec;
+        const pad = (n) => String(n).padStart(2, '0');
+        feat.querySelector('.cd-days').textContent = pad(Math.floor(sec / 86400));
+        feat.querySelector('.cd-hours').textContent = pad(Math.floor((sec % 86400) / 3600));
+        feat.querySelector('.cd-mins').textContent = pad(Math.floor((sec % 3600) / 60));
+        feat.querySelector('.cd-secs').textContent = pad(sec % 60);
+      }
+
+      // Grid cards countdown
+      liveAuctions.forEach((item) => {
+        if (item.secondsLeft > 0) item.secondsLeft -= 1;
+      });
+      document.querySelectorAll('.grid-countdown').forEach((el) => {
+        const id = el.getAttribute('data-item-id');
+        const item = liveAuctions.find((x) => x.id === id);
+        if (!item) return;
+        const textEl = el.querySelector('.cd-text');
+        textEl.textContent = formatCountdown(item.secondsLeft);
+        if (item.secondsLeft < 3600) {
+          el.classList.add('text-red-600', 'dark:text-red-400');
+          el.classList.remove('text-slate-700', 'dark:text-slate-200');
+        }
+      });
+    }
+
+    // --- 7. INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+      renderLiveGrid();
+      renderStaticTabs();
+      bindDynamicCardEvents();
+      setInterval(tickTimers, 1000);
+
+      // Search input
+      document.getElementById('filter-search').addEventListener('input', (e) => {
+        filters.search = e.target.value;
+        renderActiveChips();
+        renderLiveGrid();
+      });
+
+      // Category dropdown options
+      document.querySelectorAll('.filter-category-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-category');
+          filters.category = cat;
+          document.getElementById('category-label').textContent = cat === 'all' ? 'Catégorie' : cat;
+          renderActiveChips();
+          renderLiveGrid();
+        });
+      });
+
+      // Price range select
+      document.getElementById('filter-price').addEventListener('change', (e) => {
+        filters.price = e.target.value;
+        renderActiveChips();
+        renderLiveGrid();
+      });
+
+      // Sort dropdown options
+      document.querySelectorAll('.filter-sort-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sort = btn.getAttribute('data-sort');
+          filters.sort = sort;
+          document.getElementById('sort-label').textContent = 'Trier : ' + btn.textContent.trim();
+          renderLiveGrid();
+        });
+      });
+
+      // Reset button
+      document.getElementById('reset-filters-btn').addEventListener('click', resetFilters);
+
+      // Quick increment buttons in modal
+      document.querySelectorAll('.quick-inc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById('modal-bid-input');
+          const inc = Number(btn.getAttribute('data-inc'));
+          input.value = (Number(input.value) || 0) + inc;
+        });
+      });
+
+      // Quick-bid form submit
+      document.getElementById('quick-bid-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('modal-error-msg');
+        const successBox = document.getElementById('modal-success-msg');
+        const input = document.getElementById('modal-bid-input');
+        const terms = document.getElementById('modal-terms-check').checked;
+        const bidAmount = Number(input.value);
+        const minBid = Number(input.min);
+
+        errBox.classList.add('hidden');
+        successBox.classList.add('hidden');
+
+        if (isNaN(bidAmount) || bidAmount < minBid) {
+          errBox.textContent = `Votre offre doit être d'au moins ${formatMAD(minBid)}.`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (!terms) {
+          errBox.textContent = 'Veuillez accepter les conditions générales de vente avant de confirmer.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        // Update real-time DOM & data
+        if (activeModalItemId === 'featured-card') {
+          const card = document.getElementById('featured-card');
+          card.dataset.price = bidAmount;
+          const newBids = Number(card.dataset.bids) + 1;
+          card.dataset.bids = newBids;
+          card.querySelector('.card-price').textContent = formatMAD(bidAmount);
+          card.querySelector('.card-bids').textContent = `${newBids} offres`;
+        } else {
+          const item = liveAuctions.find((x) => x.id === activeModalItemId);
+          if (item) {
+            item.price = bidAmount;
+            item.bids += 1;
+            renderLiveGrid();
+          }
+        }
+
+        // Update modal current bid display
+        document.getElementById('modal-current-bid').textContent = formatMAD(bidAmount);
+        const nextMin = bidAmount + (activeModalItemId === 'featured-card' ? 500 : 100);
+        document.getElementById('modal-min-bid').textContent = formatMAD(nextMin);
+        input.min = nextMin;
+        input.value = nextMin;
+
+        successBox.classList.remove('hidden');
+      });
+
+      // Dark mode toggle
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeLabel = document.getElementById('theme-label');
+      themeToggle.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        themeLabel.textContent = isDark ? 'Clair' : 'Sombre';
+      });
+    });
+  </script>
+</body>
+</html>
